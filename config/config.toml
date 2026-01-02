@@ -1,0 +1,12 @@
+[wallpickers]
+wallpapers_dir="/home/vincenzo/Wallpapers"
+
+[wallpaper_hooks]
+pre_hook=""
+cmd="matugen image $IMG"
+post_hook=""
+
+[thumbnail_generation]
+max_width=200
+max_height=200
+preserve_aspect=true
