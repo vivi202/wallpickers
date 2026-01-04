@@ -164,7 +164,7 @@ pub fn init(app_dir: PathBuf, app: tauri::AppHandle) -> AppState {
             }
         };
 
-        if copy_dir_all(&template_dir, &template_dir).is_err() {
+        if copy_dir_all(&template_dir, &config_dir).is_err() {
             println!("Failed to create config directory");
             exit(1);
         }
