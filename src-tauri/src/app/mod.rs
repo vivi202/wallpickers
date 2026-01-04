@@ -126,9 +126,49 @@ fn process_wallpapers(
     cvar.notify_all(); // wake up any waiting commands
 }
 
+pub fn copy_dir_all(src: &PathBuf, dst: &PathBuf) -> io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let src_path = entry.path();
+        let dst_path = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copy_dir_all(&src_path, &dst_path)?;
+        } else {
+            fs::copy(&src_path, &dst_path)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn init(app_dir: PathBuf, app: tauri::AppHandle) -> AppState {
     let cli = cli::load();
+
     let config_path = PathBuf::from(env::var("HOME").unwrap()).join(cli.config_path);
+
+    let config_dir = match config_path.parent() {
+        Some(dir) => dir.to_owned(),
+        None => {
+            println!("Failed to get config directory");
+            exit(1);
+        }
+    };
+
+    if !config_dir.exists() {
+        let template_dir = match PathBuf::from_str("/usr/share/wallpickers/config") {
+            Ok(dir) => dir,
+            Err(_) => {
+                println!("Failed to get template config directory");
+                exit(1);
+            }
+        };
+
+        if copy_dir_all(&template_dir, &template_dir).is_err() {
+            println!("Failed to create config directory");
+            exit(1);
+        }
+    }
 
     println!("Using config: {}", &config_path.display());
 
