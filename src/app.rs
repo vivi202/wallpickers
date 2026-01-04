@@ -103,7 +103,7 @@ pub fn App() -> impl IntoView {
 
     view! {
         <main class="main-container">
-            <Suspense fallback= move || view! { <p>"Loading wallpapers…"</p> }>
+            <Suspense fallback= move || view! { }>
                 <div class="thumbnails-container">
                     { move || Suspend::new(async move {
                         let wallpapers = wallpapers.await;
